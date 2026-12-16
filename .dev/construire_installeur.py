@@ -7,7 +7,8 @@ Usage: python .dev/construire_installeur.py [--sans-compiler] [--sans-tests]
      python/        official "embeddable" Python (nothing installed on the PC)
      lib/           pywebview (the window) and its dependencies, ready to use
      *.py, *.pyw    the program; index.html, vendor/, icons
-     projet/.claude the original agents and Skills (copied to Documents\\CV Booster on first launch)
+     projet/.claude the original agents and Skills, taken from ai-agents/ (copied to
+                    Documents\\CV Booster on first launch)
      Guide CV Booster.pdf
 2. Compiles .dev/installeur/cv-booster.iss with Inno Setup → .dev/dist/Installer CV Booster.exe
 """
@@ -63,7 +64,7 @@ def assembler() -> None:
         shutil.copy2(APP / f, STAGING / f)
     shutil.copytree(APP / "vendor", STAGING / "vendor")
     for d in ("agents", "skills"):                    # 4. original agents and Skills
-        shutil.copytree(RACINE / ".claude" / d, STAGING / "projet" / ".claude" / d,
+        shutil.copytree(RACINE / "ai-agents" / d, STAGING / "projet" / ".claude" / d,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     shutil.copy2(CHANGELOG, STAGING / CHANGELOG.name)  # the "Nouveautés" tab
     shutil.copy2(RACINE / "LICENSE", STAGING / "LICENSE.txt")  # MIT: the license ships with the program

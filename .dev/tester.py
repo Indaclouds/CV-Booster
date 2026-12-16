@@ -24,9 +24,9 @@ import zipfile
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-APP, CLAUDE, DEV = RACINE / ".app", RACINE / ".claude", RACINE / ".dev"
-SCRIPTS = CLAUDE / "skills" / "mise-en-page" / "scripts"
-EXEMPLE = CLAUDE / "skills" / "format-cv" / "cv-exemple.toml"
+APP, AI_AGENTS, DEV = RACINE / ".app", RACINE / "ai-agents", RACINE / ".dev"  # ai-agents/: source of the agents and Skills
+SCRIPTS = AI_AGENTS / "skills" / "mise-en-page" / "scripts"
+EXEMPLE = AI_AGENTS / "skills" / "format-cv" / "cv-exemple.toml"
 OFFRE = DEV / "tests" / "offre-exemple.txt"
 RAPIDE = "--rapide" in sys.argv
 
@@ -74,8 +74,8 @@ TMP = Path(tempfile.mkdtemp(prefix="cvbooster-tests-"))
 DONNEES = TMP / "donnees"
 for d in ("ressources/design", "CV", ".cv-booster"):
     (DONNEES / d).mkdir(parents=True)
-shutil.copytree(CLAUDE / "agents", DONNEES / ".claude" / "agents")
-shutil.copytree(CLAUDE / "skills", DONNEES / ".claude" / "skills", ignore=shutil.ignore_patterns("__pycache__"))
+shutil.copytree(AI_AGENTS / "agents", DONNEES / ".claude" / "agents")
+shutil.copytree(AI_AGENTS / "skills", DONNEES / ".claude" / "skills", ignore=shutil.ignore_patterns("__pycache__"))
 shutil.copy(EXEMPLE, DONNEES / ".cv-booster" / "cv.toml")
 os.environ["CVB_DONNEES"] = str(DONNEES)
 miktex = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "MiKTeX" / "miktex" / "bin" / "x64"
@@ -92,7 +92,7 @@ def entete(f: Path) -> dict:
 
 @test("agents : en-têtes complets, Skills et annexes existantes")
 def _():
-    for f in sorted((CLAUDE / "agents").glob("*.md")):
+    for f in sorted((AI_AGENTS / "agents").glob("*.md")):
         brut = f.read_text(encoding="utf-8-sig")
         # A stray carriage return in the header is enough for Claude Code to ignore the agent ("not found")
         assert brut.startswith("---\n") or brut.startswith("---\r\n"), f"{f.name} : l'en-tête doit commencer par ---"
@@ -104,9 +104,9 @@ def _():
         assert m["name"] == f.stem, f"{f.name} : name = {m['name']} (doit être {f.stem})"
         assert m.get("effort", "medium") in {"low", "medium", "high"}, f"{f.name} : effort « {m.get('effort')} » invalide"
         for s in filter(None, (x.strip() for x in m.get("skills", "").split(","))):
-            assert (CLAUDE / "skills" / s / "SKILL.md").is_file(), f"{f.name} : Skill inconnue « {s} »"
+            assert (AI_AGENTS / "skills" / s / "SKILL.md").is_file(), f"{f.name} : Skill inconnue « {s} »"
         for a in filter(None, (x.strip() for x in m.get("annexes", "").split(","))):
-            assert (CLAUDE / "skills" / a).is_file(), f"{f.name} : annexe introuvable « {a} »"
+            assert (AI_AGENTS / "skills" / a).is_file(), f"{f.name} : annexe introuvable « {a} »"
 
 
 @test("serveur : chaque action pointe vers un agent existant")
@@ -114,7 +114,7 @@ def _():
     texte = (APP / "serveur.py").read_text(encoding="utf-8")
     bloc = texte.split("ACTIONS = {", 1)[1].split("\n}", 1)[0]
     for action, agent in re.findall(r'"(\w+)": \("([\w-]+)"', bloc):
-        assert (CLAUDE / "agents" / f"{agent}.md").is_file(), f"action « {action} » : agent « {agent} » introuvable"
+        assert (AI_AGENTS / "agents" / f"{agent}.md").is_file(), f"action « {action} » : agent « {agent} » introuvable"
 
 
 @test("CHANGELOG : la version à publier a sa section")
@@ -177,7 +177,7 @@ def _():
 # ---------------------------------------------------------------------------- 3. non-AI features
 @test("correspondance : mots-clés d'une annonce, score cohérent")
 def _():
-    m = charger(CLAUDE / "skills" / "format-cv" / "scripts" / "correspondance.py", "correspondance")
+    m = charger(AI_AGENTS / "skills" / "format-cv" / "scripts" / "correspondance.py", "correspondance")
     r = m.analyser(tomllib.loads(EXEMPLE.read_text(encoding="utf-8-sig")), OFFRE.read_text(encoding="utf-8"))
     assert 5 <= r["total"] <= 20 and 0 <= r["score"] <= 100, r
     assert any("scrum" in k or "jira" in k or "projet" in k for k in r["trouves"] + r["manquants"]), r
@@ -201,7 +201,7 @@ def _():
 
 @test("bloc « modifications » : remplacé partout, ajout de version, CV jamais cassé")
 def _():
-    m = charger(CLAUDE / "skills" / "format-cv" / "scripts" / "appliquer.py", "appliquer")
+    m = charger(AI_AGENTS / "skills" / "format-cv" / "scripts" / "appliquer.py", "appliquer")
     cv = TMP / "appliquer-cv.toml"
     shutil.copy(EXEMPLE, cv)
     original = cv.read_text(encoding="utf-8-sig")
@@ -400,13 +400,13 @@ def _():
 
 @test("design sur mesure : polices libres embarquées (licence OFL de chacune) et intégrées au PDF ; 2 pages si choisi")
 def _():
-    polices = CLAUDE / "skills" / "mise-en-page" / "polices"
+    polices = AI_AGENTS / "skills" / "mise-en-page" / "polices"
     ttf = sorted(polices.glob("*.ttf"))
     assert len(ttf) >= 6, ttf
     for f in ttf:  # each family has its license (OFL: required to redistribute them)
         famille = f.stem.split("-")[0]
         assert (polices / f"OFL-{famille}.txt").is_file(), f"licence manquante pour {f.name}"
-        assert famille in (CLAUDE / "skills" / "mise-en-page" / "gabarit-html.md").read_text(encoding="utf-8"), \
+        assert famille in (AI_AGENTS / "skills" / "mise-en-page" / "gabarit-html.md").read_text(encoding="utf-8"), \
             f"{f.name} absente de l'annexe : l'agent ne la connaît pas"
     if RAPIDE or not shutil.which("pdflatex"):
         return
@@ -443,7 +443,7 @@ def _():
     if RAPIDE or not shutil.which("pdflatex"):
         return
     (DONNEES / ".cv-booster" / "lettres").mkdir(exist_ok=True)
-    shutil.copy(CLAUDE / "skills" / "lettre-motivation" / "lettre-exemple.toml", DONNEES / ".cv-booster" / "lettres" / "exemple.toml")
+    shutil.copy(AI_AGENTS / "skills" / "lettre-motivation" / "lettre-exemple.toml", DONNEES / ".cv-booster" / "lettres" / "exemple.toml")
     r = subprocess.run([PYTHON, "-I", str(SCRIPTS / "generer_lettre.py"), "--source", str(DONNEES / ".cv-booster" / "cv.toml"),
                         "--sortie", str(TMP / "lettres")], capture_output=True, text=True, encoding="utf-8")
     pdfs = list((TMP / "lettres").glob("Lettre_*.pdf"))
@@ -461,7 +461,7 @@ def _():
     shutil.copy(EXEMPLE, d / "cv.toml")
     shutil.copy(DEV / "tests" / "gabarit-test.html", d / "gabarit" / "gabarit.html")
     shutil.copy(DEV / "tests" / "lettre-test.html", d / "gabarit" / "lettre.html")
-    shutil.copy(CLAUDE / "skills" / "lettre-motivation" / "lettre-exemple.toml", d / "lettres" / "exemple.toml")
+    shutil.copy(AI_AGENTS / "skills" / "lettre-motivation" / "lettre-exemple.toml", d / "lettres" / "exemple.toml")
     (d / "design.toml").write_text("[page]\nsur_mesure = true\n", encoding="utf-8")
 
     def lettre(sortie: str) -> Path:
@@ -707,8 +707,8 @@ def _():
     d = TMP / "conversation"
     for sous in ("ressources/design", "CV", ".cv-booster"):
         (d / sous).mkdir(parents=True)
-    shutil.copytree(CLAUDE / "agents", d / ".claude" / "agents")
-    shutil.copytree(CLAUDE / "skills", d / ".claude" / "skills", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(AI_AGENTS / "agents", d / ".claude" / "agents")
+    shutil.copytree(AI_AGENTS / "skills", d / ".claude" / "skills", ignore=shutil.ignore_patterns("__pycache__"))
     cvt = d / ".cv-booster" / "cv.toml"
     shutil.copy(EXEMPLE, cvt)
     (TMP / "claude_conv.py").write_text(CLAUDE_CONVERSATION, encoding="utf-8")

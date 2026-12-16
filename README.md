@@ -57,8 +57,8 @@ le style, produire les PDF) passe par des scripts, ce qui limite la consommation
 | Dossier | Contenu |
 |---|---|
 | `.app/` | L'application : serveur local, fenêtre et interface |
-| `.claude/agents/` | Les agents, un fichier chacun |
-| `.claude/skills/` | Les savoir-faire partagés : format du CV, règles d'écriture, mise en page, lettre |
+| `ai-agents/agents/` | Les agents, un fichier chacun |
+| `ai-agents/skills/` | Les savoir-faire partagés : format du CV, règles d'écriture, mise en page, lettre |
 | `.dev/` | Installeur, guide, tests sur données fictives |
 
 ## Licence

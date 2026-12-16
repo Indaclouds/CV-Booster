@@ -9,6 +9,9 @@ journal-installation.txt
 .app/config.json
 .claude/settings.local.json
 .claude/.origine.json
+# Copie de travail pour Claude Code, refaite au lancement depuis ai-agents/ (la source, versionnée)
+/.claude/agents/
+/.claude/skills/
 
 # ---- Généré ou téléchargé (voir README : « Construire l'installeur ») --------
 .app/lib/

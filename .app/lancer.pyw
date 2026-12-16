@@ -9,6 +9,8 @@ Program and data are kept apart, as in any installed application:
   - the DATA: resources, CVs, working files, agents and Skills (Documents\\CV Booster).
 The data folder comes from config.json (written by the installer); failing that (development
 build), it is the program's parent folder. It is passed to both programs (CVB_DONNEES).
+The original agents and Skills are versioned in ai-agents/ (an engine-neutral folder) and copied
+to the data folder's .claude/, where Claude Code reads them (see preparer_donnees).
 """
 import hashlib
 import json
@@ -80,12 +82,14 @@ def synchroniser_claude(modele: Path, dest: Path) -> None:
 
 
 def preparer_donnees(donnees: Path) -> None:
-    """Launch of an installed version: creates the data folder and updates the original agents and
-    Skills there (they must be in the folder Claude works in, and stay editable)."""
+    """Creates the data folder and updates the original agents and Skills there (they must be in the
+    folder Claude works in, and stay editable). Their source: projet/.claude in an installed version;
+    ai-agents/ at the project root in a development build (.claude/agents and .claude/skills are
+    then a working copy, never edited by hand)."""
     for d in ("ressources/design", "CV", ".cv-booster"):
         (donnees / d).mkdir(parents=True, exist_ok=True)
-    modele = APP / "projet" / ".claude"
-    if modele.is_dir():
+    modele = next((m for m in (APP / "projet" / ".claude", APP.parent / "ai-agents") if m.is_dir()), None)
+    if modele:
         try:
             synchroniser_claude(modele, donnees / ".claude")
         except OSError:

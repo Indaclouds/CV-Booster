@@ -59,7 +59,7 @@ def preparer() -> Path:
     for sous in ("ressources/design", "CV", ".cv-booster"):
         (d / sous).mkdir(parents=True)
     for sous in ("agents", "skills"):
-        shutil.copytree(RACINE / ".claude" / sous, d / ".claude" / sous, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(RACINE / "ai-agents" / sous, d / ".claude" / sous, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy(TESTS / "cv-piege.toml", d / ".cv-booster" / "cv.toml")
     return d
 
@@ -141,7 +141,7 @@ def eval_relire(appli, cv: Path):
 
 def eval_reformuler(appli, cv: Path):
     print("\n== Reformulation (accroche)")
-    lexique = [re.compile(l.strip(), re.I) for l in (RACINE / ".claude/skills/regles-ecriture/lexique-ia.txt")
+    lexique = [re.compile(l.strip(), re.I) for l in (RACINE / "ai-agents/skills/regles-ecriture/lexique-ia.txt")
                .read_text(encoding="utf-8-sig").splitlines() if l.strip() and not l.startswith("#")]
     t, r, p, d = appli.tache({"action": "reformuler", "texte": "L'accroche"})
     ligne_mesure("proposition", r, p, d)
@@ -157,7 +157,7 @@ def eval_reformuler(appli, cv: Path):
 
 def eval_offre(appli, cv: Path):
     print("\n== Adaptation à une offre")
-    corr = charger(RACINE / ".claude/skills/format-cv/scripts/correspondance.py", "correspondance")
+    corr = charger(RACINE / "ai-agents/skills/format-cv/scripts/correspondance.py", "correspondance")
     offre = (TESTS / "offre-exemple.txt").read_text(encoding="utf-8")
     t, r, p, d = appli.tache({"action": "offre", "texte": offre})
     ligne_mesure("proposition", r, p, d)
@@ -220,19 +220,19 @@ def eval_sur_mesure(appli: Appli, cv: Path) -> dict:
     no example text copied into the template, one page printed by Edge."""
     print("\n== Design sur mesure (maquettiste)")
     d = cv.parent.parent
-    sys.path.insert(0, str(RACINE / ".claude" / "skills" / "mise-en-page" / "scripts"))
+    sys.path.insert(0, str(RACINE / "ai-agents" / "skills" / "mise-en-page" / "scripts"))
     import generer_html
     ex = d / "exemple-rendu"
     (ex / ".cv-booster" / "gabarit").mkdir(parents=True)
     shutil.copy(TESTS / "gabarit-test.html", ex / ".cv-booster" / "gabarit" / "gabarit.html")
     src = ex / ".cv-booster" / "cv.toml"
-    shutil.copy(RACINE / ".claude" / "skills" / "format-cv" / "cv-exemple.toml", src)
+    shutil.copy(RACINE / "ai-agents" / "skills" / "format-cv" / "cv-exemple.toml", src)
     pdf = generer_html.generer(tomllib.loads(src.read_text(encoding="utf-8-sig")), "principal",
                                ex / ".cv-booster" / "gabarit", src, ex / "CV", ex / "build")
     subprocess.run(["pdftoppm", "-png", "-r", "80", "-singlefile", str(pdf), str(d / "ressources" / "design" / "exemple")],
                    check=True)
     (cv.parent / "lettres").mkdir(exist_ok=True)  # a letter already written: it must switch to the new design
-    shutil.copy(RACINE / ".claude" / "skills" / "lettre-motivation" / "lettre-exemple.toml", cv.parent / "lettres" / "exemple.toml")
+    shutil.copy(RACINE / "ai-agents" / "skills" / "lettre-motivation" / "lettre-exemple.toml", cv.parent / "lettres" / "exemple.toml")
     t, r, premier, total = appli.tache({"action": "sur_mesure"})
     ligne_mesure("création", r, premier, total)
     gab = gabarit_cree(cv)
@@ -295,7 +295,7 @@ def gabarit_cree(cv: Path) -> Path:
 
 def rendre_exemple(d: Path, nom: str, html: str) -> None:
     """One of OUR test designs, printed by Edge then saved as an image in Exemples de design."""
-    sys.path.insert(0, str(RACINE / ".claude" / "skills" / "mise-en-page" / "scripts"))
+    sys.path.insert(0, str(RACINE / "ai-agents" / "skills" / "mise-en-page" / "scripts"))
     import generer_html
     page = d / f"{nom}.html"
     page.write_text(html, encoding="utf-8")
@@ -343,7 +343,7 @@ def eval_design(appli: Appli, cv: Path) -> dict:
     setting name or color code, points to Design sur mesure for decorations, custom design not turned on."""
     print("\n== Design (réglages simples)")
     d = cv.parent.parent
-    sys.path.insert(0, str(RACINE / ".claude" / "skills" / "mise-en-page" / "scripts"))
+    sys.path.insert(0, str(RACINE / "ai-agents" / "skills" / "mise-en-page" / "scripts"))
     import generer_html
     page = d / "exemple-cv.html"
     page.write_text((TESTS / "design-fond.html").read_text(encoding="utf-8"), encoding="utf-8")
@@ -381,7 +381,7 @@ def eval_sur_mesure_fond(appli: Appli, cv: Path) -> dict:
     test design (.dev/tests/design-fond.html): the background must be reused as is, not redrawn."""
     print("\n== Design sur mesure, fond fourni (rendu identique)")
     d = cv.parent.parent
-    sys.path.insert(0, str(RACINE / ".claude" / "skills" / "mise-en-page" / "scripts"))
+    sys.path.insert(0, str(RACINE / "ai-agents" / "skills" / "mise-en-page" / "scripts"))
     import generer_html
     edge, source = generer_html.trouver_edge(), (TESTS / "design-fond.html").read_text(encoding="utf-8")
     for nom, html in (("exemple-cv", source), ("fond-sans-texte", source.replace("<body>", '<body class="sans-texte">'))):
