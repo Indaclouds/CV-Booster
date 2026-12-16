@@ -33,7 +33,7 @@ PYTHON_EMBED = sorted((DEV / "deps").glob("python-3.13.*-embed-amd64.zip"))[-1]
 VERSION = os.environ.get("CVB_VERSION", "1.6.1")  # (CVB_VERSION: update tests only)
 # Automatic updates: online folder holding "version.json" and the installer. By default,
 # the project's latest GitHub release. CVB_MAJ_DOSSIER="" (empty) = no update check.
-MAJ_DOSSIER = os.environ.get("CVB_MAJ_DOSSIER", "https://github.com/Indaclouds/cv-booster/releases/latest/download")
+MAJ_DOSSIER = os.environ.get("CVB_MAJ_DOSSIER", "https://github.com/Indaclouds/CV-Booster/releases/latest/download")
 NOM_PUBLIE = "Installer-CV-Booster.exe"  # online name: GitHub replaces spaces in file names with dots
 CHANGELOG = RACINE / "CHANGELOG.md"
 

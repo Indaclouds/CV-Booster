@@ -6,11 +6,11 @@
 
 Créer, améliorer et adapter son CV sur Windows, avec l'abonnement Claude qu'on a déjà.
 
-[![Dernière version](https://img.shields.io/github/v/release/Indaclouds/cv-booster?label=version&color=1e6b45)](https://github.com/Indaclouds/cv-booster/releases/latest)
+[![Dernière version](https://img.shields.io/github/v/release/Indaclouds/CV-Booster?label=version&color=1e6b45)](https://github.com/Indaclouds/CV-Booster/releases/latest)
 ![Windows 10 et 11](https://img.shields.io/badge/Windows-10%20%7C%2011-1e6b45)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-1e6b45)](LICENSE)
 
-**[Télécharger l'installeur](https://github.com/Indaclouds/cv-booster/releases/latest)**
+**[Télécharger l'installeur](https://github.com/Indaclouds/CV-Booster/releases/latest)**
 
 </div>
 
